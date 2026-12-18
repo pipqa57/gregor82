@@ -1,66 +1,51 @@
 {
-  "name": "neon-orbit",
-  "version": "2.0.0",
-  "private": true,
-  "engines": {
-    "node": ">=22.0.0"
-  },
   "scripts": {
-    "setup": "npm install && prisma generate && prisma migrate deploy",
-    "setup:qa": "npm run setup && playwright install chromium",
-    "dev": "tsx server/index.ts",
-    "dev:e2e": "prisma migrate deploy && tsx server/index.ts",
-    "build": "prisma generate && next build",
-    "start": "cross-env NODE_ENV=production tsx server/index.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:physics": "vitest run tests/physics.test.ts",
+    "setup": "node scripts/setup.mjs",
+
+    "doctor": "node scripts/doctor.mjs",
+
+    "dev": "concurrently -k -n SERVER,WEB -c magenta,cyan \"npm run dev:server\" \"npm run dev:web\"",
+
+    "dev:server": "npm run dev --workspace=@orbit/server",
+
+    "dev:web": "npm run dev --workspace=@orbit/web",
+
+    "db:generate": "prisma generate --schema=apps/server/prisma/schema.prisma",
+
+    "db:validate": "prisma validate --schema=apps/server/prisma/schema.prisma",
+
+    "db:deploy": "prisma migrate deploy --schema=apps/server/prisma/schema.prisma",
+
+    "db:status": "prisma migrate status --schema=apps/server/prisma/schema.prisma",
+
+    "db:studio": "prisma studio --schema=apps/server/prisma/schema.prisma",
+
+    "typecheck": "npm run typecheck --workspaces --if-present",
+
+    "test": "vitest run --config vitest.config.ts",
+
+    "test:unit": "vitest run tests/unit --config vitest.config.ts",
+
+    "test:physics": "vitest run tests/physics --config vitest.config.ts",
+
+    "test:integration": "node scripts/integration.mjs",
+
     "test:e2e": "playwright test",
-    "test:e2e:desktop": "playwright test --project=desktop-chromium",
+
+    "test:e2e:headed": "playwright test --headed --project=chromium",
+
     "test:e2e:mobile": "playwright test --project=mobile-chromium",
-    "test:e2e:ui": "playwright test --ui",
-    "test:report": "playwright show-report",
-    "check": "prisma validate && npm run typecheck && npm test && npm run build",
-    "check:full": "npm run check && npm run test:e2e",
-    "db:studio": "prisma studio",
-    "db:deploy": "prisma migrate deploy",
-    "db:status": "prisma migrate status",
-    "db:migrate": "prisma migrate dev"
-  },
-  "dependencies": {
-    "@noble/hashes": "1.8.0",
-    "@prisma/client": "6.7.0",
-    "@react-three/drei": "9.122.0",
-    "@react-three/fiber": "8.18.0",
-    "@react-three/postprocessing": "2.19.1",
-    "cannon-es": "0.20.0",
-    "cross-env": "7.0.3",
-    "express": "4.21.2",
-    "lucide-react": "0.468.0",
-    "next": "14.2.35",
-    "postprocessing": "6.36.4",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "socket.io": "4.8.1",
-    "socket.io-client": "4.8.1",
-    "three": "0.172.0",
-    "tsx": "4.19.3",
-    "zustand": "5.0.3",
-    "zod": "3.24.2"
-  },
-  "devDependencies": {
-    "@playwright/test": "1.51.1",
-    "@types/express": "4.17.21",
-    "@types/node": "22.13.0",
-    "@types/react": "18.3.18",
-    "@types/react-dom": "18.3.5",
-    "@types/three": "0.172.0",
-    "autoprefixer": "10.4.21",
-    "postcss": "8.5.3",
-    "prisma": "6.7.0",
-    "tailwindcss": "3.4.17",
-    "typescript": "5.8.2",
-    "vitest": "3.0.9"
+
+    "test:e2e:report": "playwright show-report",
+
+    "browsers:install": "playwright install chromium",
+
+    "build": "npm run db:generate && npm run typecheck && npm run build --workspace=@orbit/web",
+
+    "start": "concurrently -k -n SERVER,WEB -c magenta,cyan \"npm run start --workspace=@orbit/server\" \"npm run start --workspace=@orbit/web\"",
+
+    "check": "npm run db:validate && npm run typecheck && npm run test",
+
+    "check:full": "npm run check && npm run build && npm run test:integration && npm run test:e2e"
   }
 }

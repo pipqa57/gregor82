@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+
+  tokenHash   String   @unique
+  name        String
+
+  isBot       Boolean  @default(false)
+
+  balance     BigInt   @default(1000000)
+
+  revision    Int      @default(0)
+
+  serverSeed  String
+  clientSeed  String
+
+  nonce       Int      @default(0)
+
+  faucetAt    DateTime?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bets         Bet[]
+  ledger       LedgerTransaction[]
+  messages     ChatMessage[]
+  receipts     Receipt[]
+
+  @@index([isBot])
+}
+
+model Round {
+  id          String    @id @default(cuid())
+
+  game        String
+  status      String
+
+  version     String
+
+  serverSeed  String
+  clientSeed  String
+
+  commitment  String
+
+  nonce       Int
+
+  input       String    @default("{}")
+  result      String    @default("{}")
+
+  startsAt    DateTime?
+
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  bets        Bet[]
+
+  @@index([game, status])
+  @@index([game, createdAt])
+}
+
+model Bet {
+  id              String    @id @default(cuid())
+
+  userId          String
+  user            User      @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  roundId         String
+  round           Round     @relation(
+    fields: [roundId],
+    references: [id]
+  )
+
+  slot            Int       @default(0)
+
+  stake           BigInt
+  payout          BigInt    @default(0)
+
+  multiplier      BigInt    @default(0)
+
+  autoCashoutX100 Int       @default(0)
+
+  status          String    @default("ACTIVE")
+
+  createdAt       DateTime  @default(now())
+  settledAt       DateTime?
+
+  ledger          LedgerTransaction[]
+
+  @@unique([userId, roundId, slot])
+
+  @@index([userId, status])
+  @@index([roundId, status])
+  @@index([settledAt])
+}
+
+model LedgerTransaction {
+  id          String   @id @default(cuid())
+
+  userId      String
+  user        User     @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  betId       String?
+  bet         Bet?     @relation(
+    fields: [betId],
+    references: [id]
+  )
+
+  kind        String
+
+  delta       BigInt
+
+  balance     BigInt
+
+  createdAt   DateTime @default(now())
+
+  @@unique([betId, kind])
+
+  @@index([userId, createdAt])
+}
+
+model Receipt {
+  id          String   @id @default(cuid())
+
+  userId      String
+  user        User     @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  requestId   String
+
+  fingerprint String
+
+  response    String
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, requestId])
+
+  @@index([createdAt])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+
+  userId      String
+  user        User     @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  text        String
+
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
