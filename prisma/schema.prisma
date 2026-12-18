@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String        @id @default(cuid())
+  tokenHash   String        @unique
+  name        String
+
+  balance     BigInt        @default(1000000)
+
+  clientSeed  String
+  serverSeed  String
+  nonce       Int           @default(0)
+
+  faucetAt    DateTime?
+  createdAt   DateTime      @default(now())
+
+  bets         Bet[]
+  transactions Transaction[]
+}
+
+model GameRound {
+  id          String    @id @default(cuid())
+  game        String
+  status      String
+
+  serverSeed  String
+  clientSeed  String
+  commitment  String
+  nonce       Int
+
+  outcome     Int?
+  data        String    @default("{}")
+
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  bets        Bet[]
+
+  @@index([game, status])
+}
+
+model Bet {
+  id          String    @id @default(cuid())
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+
+  roundId     String
+  round       GameRound @relation(fields: [roundId], references: [id])
+
+  amount      BigInt
+  payout      BigInt    @default(0)
+
+  multiplier  Int       @default(0)
+  autoCashout Int       @default(0)
+
+  status      String    @default("ACTIVE")
+  details     String    @default("{}")
+
+  createdAt   DateTime  @default(now())
+  settledAt   DateTime?
+
+  transactions Transaction[]
+
+  @@unique([userId, roundId])
+  @@index([userId, status])
+  @@index([roundId, status])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  betId       String?
+  bet         Bet?     @relation(fields: [betId], references: [id])
+
+  kind        String
+  delta       BigInt
+  balance     BigInt
+
+  createdAt   DateTime @default(now())
+
+  @@unique([betId, kind])
+  @@index([userId, createdAt])
+}
