@@ -102,6 +102,16 @@ const DiceGame = dynamic(
   },
 );
 
+const SlotsGame = dynamic(
+  () => import("./slots/SlotsGame").then(
+    (module) => module.SlotsGame,
+  ),
+  {
+    ssr: false,
+    loading: () => <SceneLoader />,
+  },
+);
+
 const MODULES = {
   CRASH: CrashGame,
   ROULETTE: RouletteGame,
@@ -109,6 +119,7 @@ const MODULES = {
   MINES: MinesGame,
   WHEEL: WheelGame,
   DICE: DiceGame,
+  SLOTS: SlotsGame,
 } satisfies Record<Game, React.ComponentType>;
 
 export function hasGameModule(game: Game): boolean {

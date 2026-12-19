@@ -1,5 +1,5 @@
-import { OrbitApp } from "@/components/shell/OrbitApp";
+import { LobbyPage } from "@/components/lobby/LobbyPage";
 
 export default function HomePage() {
-  return <OrbitApp />;
+  return <LobbyPage />;
 }

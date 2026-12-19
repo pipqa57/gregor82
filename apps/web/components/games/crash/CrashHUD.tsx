@@ -6,96 +6,184 @@ import {
 } from "react";
 
 import {
-  motion,
-} from "framer-motion";
+  crashPayout,
 
-import { useOrbit } from "@/stores/orbit";
+  formatCredits,
+} from "@orbit/shared";
 
 import {
   serverClock,
+
   visualCrashX100,
 } from "@/lib/network/clock";
 
+import { useOrbit } from "@/stores/orbit";
+
+import "./crash-hud.css";
+
 export function CrashHUD() {
-  const phase = useOrbit(
+  const root = useRef<HTMLDivElement>(null);
+
+  const value = useRef<HTMLDivElement>(null);
+
+  const payout = useRef<HTMLSpanElement>(null);
+
+  const payoutBlock = useRef<HTMLDivElement>(null);
+
+  const status = useRef<HTMLSpanElement>(null);
+
+  const crashPhase = useOrbit(
     (state) => state.crash?.phase,
   );
-
-  const value =
-    useRef<HTMLSpanElement>(null);
-
-  const progress =
-    useRef<HTMLDivElement>(null);
-
-  const highMultiplier =
-    useRef(false);
 
   useEffect(() => {
     let animation = 0;
 
-    let previousText = "";
+    let previousValue = "";
 
-    function update() {
-      const crash =
-        useOrbit.getState().crash;
+    let previousPayout = "";
 
-      if (crash && value.current) {
-        const now = serverClock.now();
+    let previousStatus = "";
 
-        let text: string;
+    function render() {
+      const state = useOrbit.getState();
 
-        if (crash.phase === "WAITING") {
-          const seconds = Math.max(
-            0,
-            (crash.startsAt - now) / 1000,
+      const crash = state.crash;
+
+      if (
+        !crash ||
+        !root.current ||
+        !value.current ||
+        !status.current ||
+        !payout.current ||
+        !payoutBlock.current
+      ) {
+        animation = requestAnimationFrame(render);
+
+        return;
+      }
+
+      const now = serverClock.now();
+
+      let label: string;
+
+      let number: string;
+
+      let multiplier = 100;
+
+      if (crash.phase === "WAITING") {
+        const remaining = Math.max(
+          0,
+
+          (crash.startsAt - now) / 1000,
+        );
+
+        label = "До старта";
+
+        number = `${remaining.toFixed(1)} с`;
+      } else if (crash.phase === "FLYING") {
+        multiplier = visualCrashX100(
+          crash,
+
+          now,
+        );
+
+        label = "В полёте";
+
+        number =
+          `${(multiplier / 100).toFixed(2)}×`;
+      } else {
+        multiplier = crash.multiplierX100;
+
+        label = "Падение";
+
+        number =
+          `${(multiplier / 100).toFixed(2)}×`;
+      }
+
+      if (number !== previousValue) {
+        value.current.textContent = number;
+
+        previousValue = number;
+      }
+
+      if (label !== previousStatus) {
+        status.current.textContent = label;
+
+        previousStatus = label;
+      }
+
+      const high =
+        crash.phase === "FLYING" &&
+        multiplier >= 500;
+
+      const compact =
+        number.length >= 7;
+
+      const highValue = String(high);
+
+      const compactValue = String(compact);
+
+      if (root.current.dataset.high !== highValue) {
+        root.current.dataset.high = highValue;
+      }
+
+      if (
+        root.current.dataset.compact !==
+        compactValue
+      ) {
+        root.current.dataset.compact =
+          compactValue;
+      }
+
+      let total = 0;
+
+      let activePositions = 0;
+
+      if (
+        state.player &&
+        crash.phase === "FLYING"
+      ) {
+        for (const bet of state.player.crashBets) {
+          if (bet.roundId !== crash.roundId) {
+            continue;
+          }
+
+          activePositions++;
+
+          total += crashPayout(
+            bet.stake,
+
+            multiplier,
           );
-
-          text = seconds.toFixed(1);
-
-          if (progress.current) {
-            progress.current.style.transform =
-              `scaleX(${Math.min(
-                1,
-                seconds / 5,
-              )})`;
-          }
-        } else {
-          const x =
-            visualCrashX100(
-              crash,
-              now,
-            ) / 100;
-
-          text = `${x.toFixed(2)}×`;
-
-          const high =
-            x >= 5 &&
-            crash.phase === "FLYING";
-
-          if (
-            high !== highMultiplier.current
-          ) {
-            highMultiplier.current = high;
-
-            value.current.style.textShadow =
-              high
-                ? "0 0 36px rgba(85,232,255,.58)"
-                : "";
-          }
-        }
-
-        if (text !== previousText) {
-          value.current.textContent = text;
-
-          previousText = text;
         }
       }
 
-      animation =
-        requestAnimationFrame(update);
+      const showPayout =
+        activePositions > 0 &&
+        crash.phase === "FLYING";
+
+      if (
+        payoutBlock.current.hidden === showPayout
+      ) {
+        payoutBlock.current.hidden = !showPayout;
+      }
+
+      if (showPayout) {
+        const text =
+          `${formatCredits(total)} DEMO`;
+
+        if (text !== previousPayout) {
+          payout.current.textContent = text;
+
+          previousPayout = text;
+        }
+      }
+
+      animation = requestAnimationFrame(render);
     }
 
-    update();
+    animation = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animation);
@@ -104,67 +192,55 @@ export function CrashHUD() {
 
   return (
     <div
-      className={
-        "pointer-events-none absolute inset-x-0 " +
-        "top-6 z-20 flex flex-col items-center " +
-        "sm:top-8"
-      }
+      ref={root}
+
+      data-testid="crash-hud"
+
+      data-phase={crashPhase ?? "WAITING"}
+
+      data-high="false"
+
+      data-compact="false"
+
+      className="crash-spatial-hud"
     >
-      <motion.div
-        key={phase}
-        initial={{
-          opacity: 0,
-          y: -8,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        className={[
-          "mb-2 rounded-full border px-3 py-1.5",
-          "text-[10px] font-semibold tracking-[0.19em]",
-          "backdrop-blur-xl",
+      <div className="crash-hud-status">
+        <span className="crash-hud-indicator" />
 
-          phase === "CRASHED"
-            ? "border-orbit-scarlet/25 bg-orbit-scarlet/10 text-orbit-scarlet"
-            : "border-white/10 bg-black/20 text-white/70",
-        ].join(" ")}
-      >
-        {phase === "WAITING"
-          ? "ДО СТАРТА"
-          : phase === "FLYING"
-            ? "ПОЛЁТ"
-            : phase === "CRASHED"
-              ? "СВЯЗЬ ПОТЕРЯНА"
-              : "СИНХРОНИЗАЦИЯ"}
-      </motion.div>
+        <span ref={status}>
+          Подключение
+        </span>
+      </div>
 
-      <span
+      <div
         ref={value}
-        className={[
-          "numeric text-[clamp(3rem,7vw,7rem)]",
-          "font-semibold leading-none",
-          "tracking-[-0.075em]",
-          "drop-shadow-[0_4px_24px_rgba(0,0,0,.55)]",
 
-          phase === "CRASHED"
-            ? "text-orbit-scarlet"
-            : phase === "FLYING"
-              ? "text-white"
-              : "text-white/90",
-        ].join(" ")}
+        className="crash-hud-multiplier numeric"
+
+        data-testid="crash-multiplier"
       >
-        —
-      </span>
+        1.00×
+      </div>
 
-      {phase === "WAITING" && (
-        <div className="mt-5 h-1 w-36 overflow-hidden rounded-full bg-white/10">
-          <div
-            ref={progress}
-            className="h-full origin-left rounded-full bg-orbit-cyan shadow-cyan"
-          />
+      <div
+        ref={payoutBlock}
+
+        className="crash-hud-payout"
+
+        hidden
+      >
+        <div className="crash-hud-payout-label">
+          Потенциальная выплата
         </div>
-      )}
+
+        <span
+          ref={payout}
+
+          data-testid="crash-potential-payout"
+
+          className="numeric"
+        />
+      </div>
     </div>
   );
 }

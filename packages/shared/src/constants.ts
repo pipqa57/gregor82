@@ -4,7 +4,8 @@ export const GAMES = [
   "PLINKO",
   "MINES",
   "WHEEL",
-  "DICE"
+  "DICE",
+  "SLOTS",
 ] as const;
 
 export type Game = typeof GAMES[number];
@@ -100,3 +101,12 @@ export function calculatePayout(
 
   return Number(result);
 }
+
+
+export const SLOT_REELS = 5;
+export const SLOT_ROWS = 3;
+export const SLOT_LINE_COUNT = 10;
+export const SLOT_STRIP_LENGTH = 16;
+export const SLOT_STAKE_STEP = 10;
+
+export const SLOT_RTP = 1_011_871 / 1_048_576;

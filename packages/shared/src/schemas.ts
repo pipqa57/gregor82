@@ -6,7 +6,8 @@ import {
   MAX_ROULETTE_POSITIONS,
   MAX_STAKE,
   MIN_STAKE,
-  RISKS
+  RISKS,
+  SLOT_STAKE_STEP
 } from "./constants";
 
 const stake = z.number()
@@ -265,3 +266,25 @@ export const chatSchema = z.string()
   .trim()
   .min(1)
   .max(200);
+
+
+export const slotsSpinSchema = z.object({
+  type: z.literal("SLOTS_SPIN"),
+
+  requestId: z.string().uuid(),
+
+  nonce: z.number()
+    .int()
+    .nonnegative()
+    .safe(),
+
+  amount: z.number()
+    .int()
+    .min(MIN_STAKE)
+    .max(MAX_STAKE)
+    .multipleOf(SLOT_STAKE_STEP),
+}).strict();
+
+export type SlotsSpinCommand = z.infer<
+  typeof slotsSpinSchema
+>;

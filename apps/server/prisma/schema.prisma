@@ -35,6 +35,8 @@ model User {
   receipts     Receipt[]
 
   @@index([isBot])
+
+  avatar String @default("ORBIT")
 }
 
 model Round {
@@ -102,6 +104,9 @@ model Bet {
   @@index([userId, status])
   @@index([roundId, status])
   @@index([settledAt])
+  @@index([userId, createdAt])
+  @@index([userId, game, createdAt])
+  @@index([status, userId])
 }
 
 model LedgerTransaction {

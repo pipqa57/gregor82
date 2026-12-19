@@ -1,3 +1,7 @@
+import {
+  slotPresentationDuration,
+} from "@/components/games/slots/slotPresentation";
+
 import type {
   BetView,
   Game,
@@ -26,6 +30,14 @@ export const PRESENTATION = {
 
   WHEEL: {
     duration: 6800,
+  },
+
+  SLOTS: {
+    firstStop: 1900,
+    stagger: 250,
+    rebound: 170,
+    suspenseExtra: 900,
+    settle: 140,
   },
 
   DICE: {
@@ -95,6 +107,9 @@ export function presentationDuration(
 
     case "WHEEL":
       return PRESENTATION.WHEEL.duration;
+
+    case "SLOTS":
+      return slotPresentationDuration(bet);
 
     case "DICE":
       return PRESENTATION.DICE.duration;

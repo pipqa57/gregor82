@@ -19,3 +19,7 @@ export * from "./math/mines";
 export * from "./math/wheel";
 
 export * from "./math/dice";
+
+export * from "./platform";
+
+export * from "./math/slots";

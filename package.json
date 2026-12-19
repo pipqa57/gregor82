@@ -1,51 +1,61 @@
 {
+  "name": "neon-orbit",
+  "version": "4.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "setup": "node scripts/setup.mjs",
 
+    "dev": "concurrently -k -n SERVER,WEB \"npm run dev --workspace=@orbit/server\" \"npm run dev --workspace=@orbit/web\"",
+
+    "start": "concurrently -k -n SERVER,WEB \"npm run start --workspace=@orbit/server\" \"npm run start --workspace=@orbit/web\"",
+
     "doctor": "node scripts/doctor.mjs",
 
-    "dev": "concurrently -k -n SERVER,WEB -c magenta,cyan \"npm run dev:server\" \"npm run dev:web\"",
+    "db:generate": "npm run db:generate --workspace=@orbit/server",
 
-    "dev:server": "npm run dev --workspace=@orbit/server",
+    "db:validate": "npm run db:validate --workspace=@orbit/server",
 
-    "dev:web": "npm run dev --workspace=@orbit/web",
+    "db:deploy": "npm run db:deploy --workspace=@orbit/server",
 
-    "db:generate": "prisma generate --schema=apps/server/prisma/schema.prisma",
+    "db:status": "npm run db:status --workspace=@orbit/server",
 
-    "db:validate": "prisma validate --schema=apps/server/prisma/schema.prisma",
+    "db:studio": "npm run db:studio --workspace=@orbit/server",
 
-    "db:deploy": "prisma migrate deploy --schema=apps/server/prisma/schema.prisma",
+    "typecheck": "npm run typecheck --workspace=@orbit/shared && npm run typecheck --workspace=@orbit/server && npm run typecheck --workspace=@orbit/web",
 
-    "db:status": "prisma migrate status --schema=apps/server/prisma/schema.prisma",
+    "typecheck:root": "tsc --noEmit",
 
-    "db:studio": "prisma studio --schema=apps/server/prisma/schema.prisma",
-
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run db:generate && npm run typecheck && npm run build --workspace=@orbit/web",
 
     "test": "vitest run --config vitest.config.ts",
 
-    "test:unit": "vitest run tests/unit --config vitest.config.ts",
-
-    "test:physics": "vitest run tests/physics --config vitest.config.ts",
+    "test:slots": "vitest run tests/unit/slots.test.ts tests/unit/slots-motion.test.ts tests/unit/slots-rtp.test.ts tests/unit/slots-geometry.test.ts",
 
     "test:integration": "node scripts/integration.mjs",
 
     "test:e2e": "playwright test",
 
-    "test:e2e:headed": "playwright test --headed --project=chromium",
-
-    "test:e2e:mobile": "playwright test --project=mobile-chromium",
+    "test:e2e:headed": "playwright test --headed",
 
     "test:e2e:report": "playwright show-report",
 
     "browsers:install": "playwright install chromium",
 
-    "build": "npm run db:generate && npm run typecheck && npm run build --workspace=@orbit/web",
+    "roulette:capture": "node scripts/roulette-protection.mjs --capture",
 
-    "start": "concurrently -k -n SERVER,WEB -c magenta,cyan \"npm run start --workspace=@orbit/server\" \"npm run start --workspace=@orbit/web\"",
+    "roulette:check": "node scripts/roulette-protection.mjs --check",
 
-    "check": "npm run db:validate && npm run typecheck && npm run test",
+    "check": "npm run db:validate && npm run typecheck:root && npm run typecheck && npm run test",
 
-    "check:full": "npm run check && npm run build && npm run test:integration && npm run test:e2e"
+    "check:full": "npm run check && npm run build && npm run test:integration && npm run test:e2e",
+
+    "qa:release": "node scripts/release-check.mjs"
   }
 }

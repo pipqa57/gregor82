@@ -1,3 +1,5 @@
+import type { SlotsResult } from "./math/slots";
+
 import type {
   Game,
   Risk,
@@ -111,7 +113,8 @@ export type GameResult =
   | PlinkoResult
   | MinesResult
   | WheelResult
-  | DiceResult;
+  | DiceResult
+  | SlotsResult;
 
 export interface FairProof extends SeedInput {
   roundId: string;

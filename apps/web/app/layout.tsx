@@ -1,33 +1,33 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+
+import type { ReactNode } from "react";
 
 import { GeistSans } from "geist/font/sans";
+
 import { GeistMono } from "geist/font/mono";
 
+import { OrbitProvider } from "@/components/providers/OrbitProvider";
+
+import { PlatformShell } from "@/components/platform/PlatformShell";
+
 import "./globals.css";
+import "./platform.css";
 
 export const metadata: Metadata = {
-  title: "NEON ORBIT — Spatial Playground",
+  title: {
+    default: "NEON ORBIT — Spatial Gaming",
+
+    template: "%s · NEON ORBIT",
+  },
 
   description:
-    "Шесть процедурных игр с виртуальными DEMO-кредитами.",
-
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-
-  themeColor: "#05060A",
+    "Многостраничная 3D-платформа с виртуальными DEMO-кредитами и проверяемыми игровыми раундами.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html
@@ -35,12 +35,11 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body>
-        {children}
-
-        <div
-          className="orbit-grain"
-          aria-hidden="true"
-        />
+        <OrbitProvider>
+          <PlatformShell>
+            {children}
+          </PlatformShell>
+        </OrbitProvider>
       </body>
     </html>
   );

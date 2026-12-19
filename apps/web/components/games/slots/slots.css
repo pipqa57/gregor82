@@ -1,0 +1,843 @@
+.slot-game {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.slot-stage {
+  isolation: isolate;
+  overflow: hidden;
+
+  border-radius: 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 38% 47%,
+      rgba(29, 99, 175, .14),
+      transparent 54%
+    ),
+    radial-gradient(
+      ellipse at 69% 44%,
+      rgba(120, 55, 224, .15),
+      transparent 52%
+    ),
+    #060810;
+}
+
+.slot-stage::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  border-radius: inherit;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .11),
+    inset 0 0 100px rgba(0, 0, 0, .18);
+}
+
+.slot-stage-badges {
+  position: absolute;
+
+  z-index: 5;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  top: 18px;
+  left: 18px;
+
+  pointer-events: none;
+}
+
+.slot-stage-badges > span {
+  padding: 7px 11px;
+
+  border: 1px solid rgba(255, 255, 255, .085);
+
+  border-radius: 999px;
+
+  background: rgba(9, 14, 27, .72);
+
+  backdrop-filter: blur(24px);
+
+  color: #AEBBD0;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  letter-spacing: .075em;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-stage-badges > span:last-child {
+  color: #6AF5BE;
+
+  background: rgba(27, 111, 83, .13);
+}
+
+.slot-win-banner {
+  position: absolute;
+  z-index: 8;
+
+  left: 50%;
+  bottom: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 15px;
+
+  width: max-content;
+  max-width: calc(100% - 24px);
+
+  padding: 12px 20px;
+
+  translate: -50% 0;
+
+  border-radius: 17px;
+
+  color: #9AFFD0;
+
+  border: 1px solid rgba(104, 255, 193, .27);
+
+  background:
+    linear-gradient(
+      140deg,
+      rgba(24, 66, 57, .87),
+      rgba(8, 21, 28, .91)
+    );
+
+  box-shadow:
+    0 0 35px rgba(44, 238, 162, .13),
+    inset 0 1px 0 rgba(255, 255, 255, .11);
+
+  backdrop-filter: blur(26px);
+
+  pointer-events: none;
+}
+
+.slot-win-banner.is-big {
+  color: #FFE2A0;
+
+  border-color: rgba(255, 206, 100, .35);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(78, 45, 12, .88),
+      rgba(28, 19, 13, .93)
+    );
+
+  box-shadow:
+    0 0 42px rgba(255, 175, 58, .24),
+    inset 0 1px 0 rgba(255, 255, 255, .17);
+}
+
+.slot-win-banner > span {
+  font-size: 11px;
+  font-weight: 750;
+
+  letter-spacing: .08em;
+}
+
+.slot-win-banner strong {
+  color: #FFFDF7;
+
+  font-size: clamp(15px, 1.7vw, 24px);
+}
+
+.slot-controls {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 28px;
+
+  padding: 22px;
+
+  border-radius: 22px;
+}
+
+.slot-controls-stake,
+.slot-controls-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 13px;
+
+  min-width: 0;
+}
+
+.slot-presets {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+
+  gap: 7px;
+}
+
+.slot-preset {
+  min-height: 35px;
+
+  border-radius: 10px;
+
+  border: 1px solid rgba(255, 255, 255, .075);
+
+  background: rgba(255, 255, 255, .035);
+
+  color: #AAB8CE;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    background .18s,
+    border-color .18s,
+    color .18s,
+    transform .18s;
+}
+
+.slot-preset:not(:disabled):hover,
+.slot-preset.is-selected {
+  color: #A4F6FF;
+
+  border-color: rgba(85, 232, 255, .28);
+
+  background: rgba(85, 232, 255, .09);
+}
+
+.slot-preset:not(:disabled):active {
+  transform: scale(.955);
+}
+
+.slot-stake-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  color: #8694AD;
+
+  font-size: 12px;
+}
+
+.slot-stake-details strong {
+  color: #BAC9E0;
+}
+
+.slot-mode-row,
+.slot-bottom-actions {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.slot-mode,
+.slot-auto-select,
+.slot-secondary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 0;
+  min-height: 43px;
+
+  padding: 8px 12px;
+
+  border-radius: 13px;
+
+  border: 1px solid rgba(255, 255, 255, .08);
+
+  background: rgba(255, 255, 255, .035);
+
+  color: #A8B6D0;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  transition:
+    border-color .2s,
+    background .2s,
+    color .2s,
+    box-shadow .2s;
+}
+
+.slot-mode.is-turbo {
+  border-color: rgba(185, 132, 255, .42);
+
+  background: rgba(148, 94, 255, .14);
+
+  color: #D2AEFF;
+
+  box-shadow:
+    inset 0 0 18px rgba(157, 99, 255, .085);
+}
+
+.slot-auto-select select {
+  max-width: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  font: inherit;
+}
+
+.slot-auto-select option {
+  background: #101626;
+
+  color: #D8E5FF;
+}
+
+.slot-spin-button {
+  position: relative;
+
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 68px;
+
+  border-radius: 17px;
+
+  background:
+    linear-gradient(
+      108deg,
+      #56F0FF 0%,
+      #76D9FF 49%,
+      #AAABFF 100%
+    );
+
+  color: #071526;
+
+  font-size: 19px;
+  font-weight: 850;
+
+  letter-spacing: .065em;
+
+  box-shadow:
+    0 0 36px rgba(76, 222, 255, .2),
+    0 8px 30px rgba(0, 0, 0, .28),
+    inset 0 2px 0 rgba(255, 255, 255, .36);
+
+  transition:
+    filter .2s,
+    box-shadow .2s;
+}
+
+.slot-spin-button:not(:disabled):hover {
+  filter: brightness(1.085);
+
+  box-shadow:
+    0 0 44px rgba(76, 222, 255, .32),
+    0 8px 32px rgba(0, 0, 0, .28),
+    inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+
+.slot-spin-button kbd {
+  position: absolute;
+  right: 15px;
+
+  padding: 4px 7px;
+
+  border: 1px solid rgba(7, 21, 38, .19);
+
+  border-radius: 6px;
+
+  font-size: 9px;
+  font-weight: 650;
+
+  letter-spacing: .045em;
+}
+
+.slot-spin-shine {
+  position: absolute;
+  z-index: -1;
+
+  inset: -100% auto -100% -35%;
+
+  width: 22%;
+
+  transform: rotate(22deg);
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, .26),
+      transparent
+    );
+
+  animation:
+    slot-spin-shine 4.8s ease-in-out infinite;
+}
+
+@keyframes slot-spin-shine {
+  0%, 65% {
+    left: -35%;
+  }
+
+  90%, 100% {
+    left: 130%;
+  }
+}
+
+.slot-secondary-action:not(:disabled):hover,
+.slot-mode:not(:disabled):hover {
+  color: #E2ECFF;
+
+  border-color: rgba(255, 255, 255, .17);
+
+  background: rgba(255, 255, 255, .065);
+}
+
+.slot-secondary-action.is-stop {
+  color: #FF97A8;
+
+  background: rgba(255, 82, 109, .1);
+
+  border-color: rgba(255, 82, 109, .21);
+}
+
+.slot-controls button:disabled,
+.slot-auto-select:has(select:disabled) {
+  opacity: .44;
+
+  cursor: not-allowed;
+}
+
+.slot-controls button:focus-visible,
+.slot-auto-select:focus-within {
+  outline: 2px solid #55E8FF;
+  outline-offset: 3px;
+}
+
+.slot-error {
+  grid-column: 1 / -1;
+
+  color: #FF8194;
+
+  font-size: 12px;
+}
+
+.slot-paytable {
+  display: grid;
+  gap: 19px;
+
+  color: #ACBDD8;
+
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.slot-paytable section {
+  display: grid;
+  gap: 8px;
+}
+
+.slot-paytable h3 {
+  color: #ECF3FF;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.slot-paytable-intro {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 9px;
+}
+
+.slot-paytable-intro strong {
+  padding: 7px 12px;
+
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, .05);
+}
+
+.slot-paytable table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+}
+
+.slot-paytable th,
+.slot-paytable td {
+  padding: 11px 7px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+
+  text-align: right;
+}
+
+.slot-paytable th:first-child,
+.slot-paytable td:first-child {
+  text-align: left;
+}
+
+.slot-paytable td:not(:first-child) {
+  color: #CDEEFE;
+}
+
+.slot-paytable-note {
+  color: #8392AB;
+
+  font-size: 12px;
+}
+
+.slot-scatter-table {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 8px;
+}
+
+.slot-scatter-table > div {
+  display: grid;
+  gap: 5px;
+
+  padding: 12px;
+
+  border-radius: 13px;
+
+  border: 1px solid rgba(255, 205, 116, .16);
+
+  background: rgba(255, 182, 64, .055);
+
+  text-align: center;
+}
+
+.slot-scatter-table > div span {
+  font-size: 10px;
+}
+
+.slot-scatter-table > div strong {
+  color: #FFD587;
+
+  font-size: 20px;
+}
+
+.slot-lines-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 9px;
+}
+
+.slot-line-diagram {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 9px 11px;
+
+  border-radius: 12px;
+
+  border: 1px solid rgba(255, 255, 255, .065);
+
+  background: rgba(255, 255, 255, .025);
+}
+
+.slot-line-diagram svg {
+  width: 100%;
+  max-width: 165px;
+}
+
+.slot-line-diagram > span {
+  color: #7D8FAB;
+
+  font-size: 11px;
+}
+
+.slot-fallback {
+  display: grid;
+  align-content: center;
+
+  gap: 18px;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 55px 20px 24px;
+}
+
+.slot-fallback-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 5px;
+}
+
+.slot-fallback-heading strong {
+  color: #A9F4FF;
+
+  letter-spacing: .18em;
+}
+
+.slot-fallback-heading span,
+.slot-fallback p {
+  color: #8797B0;
+
+  text-align: center;
+
+  font-size: 12px;
+}
+
+.slot-fallback-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+
+  gap: 6px;
+
+  width: 100%;
+  max-width: 760px;
+
+  margin-inline: auto;
+}
+
+.slot-fallback-cell {
+  display: grid;
+  place-items: center;
+
+  min-height: clamp(45px, 7vw, 100px);
+
+  padding: 3px;
+
+  border-radius: 12px;
+
+  border: 1px solid rgba(105, 215, 255, .15);
+
+  background:
+    linear-gradient(
+      145deg,
+      #1D2B43,
+      #0B1225
+    );
+
+  color: #CBF6FF;
+
+  text-align: center;
+
+  font-size: clamp(8px, 1.4vw, 16px);
+  font-weight: 750;
+}
+
+.slot-fallback-grid.is-spinning .slot-fallback-cell {
+  animation:
+    slot-fallback-pulse .55s ease-in-out infinite alternate;
+}
+
+@keyframes slot-fallback-pulse {
+  to {
+    opacity: .4;
+    transform: scale(.96);
+  }
+}
+
+@media (max-width: 950px) {
+  .slot-controls {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 19px;
+
+    padding: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  .slot-game {
+    gap: 12px;
+  }
+
+  .slot-stage {
+    border-radius: 19px;
+  }
+
+  .slot-stage-badges {
+    top: 12px;
+    left: 12px;
+
+    gap: 5px;
+  }
+
+  .slot-stage-badges > span {
+    padding: 5px 8px;
+
+    font-size: 9px;
+  }
+
+  .slot-win-banner {
+    bottom: 12px;
+
+    gap: 9px;
+
+    padding: 10px 13px;
+  }
+
+  .slot-win-banner > span {
+    font-size: 9px;
+  }
+
+  .slot-controls {
+    padding: 14px;
+
+    border-radius: 18px;
+  }
+
+  .slot-spin-button {
+    min-height: 60px;
+  }
+
+  .slot-spin-button kbd {
+    display: none;
+  }
+
+  .slot-mode,
+  .slot-auto-select,
+  .slot-secondary-action {
+    min-height: 44px;
+
+    padding-inline: 9px;
+
+    font-size: 11px;
+  }
+
+  .slot-lines-grid {
+    gap: 6px;
+  }
+
+  .slot-line-diagram {
+    padding: 6px;
+
+    gap: 4px;
+  }
+
+  .slot-scatter-table > div {
+    padding: 9px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-spin-shine,
+  .slot-fallback-grid.is-spinning .slot-fallback-cell {
+    animation: none;
+  }
+}
+
+/* ===== этап 4: доработки ===== */
+.platform-game .slot-stage {
+  min-height: clamp(
+    420px,
+    57dvh,
+    840px
+  );
+}
+
+@media (max-width: 900px) {
+  .platform-game .slot-stage {
+    min-height: clamp(
+      320px,
+      49dvh,
+      550px
+    );
+  }
+}
+
+@media (max-width: 600px) {
+  .platform-game .slot-stage {
+    min-height: 0;
+
+    height: clamp(
+      256px,
+      79vw,
+      395px
+    );
+  }
+
+  .slot-stage-badges {
+    top: 10px;
+    left: 10px;
+  }
+
+  .slot-stage-badges > span {
+    padding: 4px 7px;
+
+    font-size: 8px;
+  }
+
+  .slot-win-banner {
+    bottom: 10px;
+
+    max-width:
+      calc(100% - 20px);
+
+    padding: 8px 11px;
+  }
+
+  .slot-win-banner > span {
+    font-size: 9px;
+  }
+
+  .slot-win-banner > strong {
+    font-size: 14px;
+  }
+
+  .slot-auto-select select {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .slot-controls {
+    padding: 12px;
+  }
+
+  .slot-mode-row,
+  .slot-bottom-actions {
+    gap: 7px;
+  }
+
+  .slot-auto-select,
+  .slot-mode,
+  .slot-secondary-action {
+    gap: 6px;
+
+    padding: 7px;
+
+    font-size: 10px;
+  }
+}

@@ -1,4 +1,9 @@
 import {
+  playSlots,
+  validSlotStake,
+} from "./math/slots";
+
+import {
   FAIR_VERSION
 } from "./constants";
 

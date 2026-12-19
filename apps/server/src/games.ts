@@ -1,3 +1,4 @@
+import { settleSlots } from "./slots";
 import {
   FAIR_VERSION,
 
